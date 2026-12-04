@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFT SABIT HORROR STORY - Admin</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{background:#190707;padding:17px;border-bottom:1px solid #722020;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#ff4141;font-weight:bold;font-size:17px}
+button{border:0;padding:11px 15px;border-radius:7px;background:#a51c1c;color:white;cursor:pointer}
+button:hover{background:#d42a2a}
+input,textarea,select{
+width:100%;padding:12px;margin:7px 0;
+background:#0a0a0a;color:white;
+border:1px solid #542020;border-radius:7px;
+}
+textarea{min-height:120px;resize:vertical}
+.container{max-width:1050px;margin:auto;padding:15px}
+.card{background:#171313;border:1px solid #432020;border-radius:12px;padding:17px;margin-bottom:15px}
+h2{font-size:19px;color:#ff5555;margin-top:0}
+h3{font-size:16px;color:#ff7777}
+label{display:block;color:#ddd;margin-top:10px}
+small,.muted{color:#aaa;font-size:12px}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#210c0c;padding:17px;border-radius:10px;text-align:center}
+.stat strong{font-size:26px;color:#ff4444;display:block}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.nav button{white-space:nowrap;background:#261111}
+.nav button.active{background:#a51c1c}
+.section{display:none}
+.section.active{display:block}
+.story-item{padding:12px 0;border-bottom:1px solid #422020}
+.story-item img{width:65px;height:65px;object-fit:cover;border-radius:7px;float:left;margin-right:12px}
+.story-item button{padding:8px;margin-top:5px}
+.danger{background:#701414}
+.save{width:100%;margin-top:12px}
+.adbox{background:#100c0c;border:1px solid #542020;padding:14px;border-radius:10px;margin:13px 0}
+.status{color:#68d98a;font-size:13px}
+.error{color:#ff6868;font-size:13px}
+.checkbox{display:flex;align-items:center;gap:10px;margin:10px 0}
+.checkbox input{width:18px;height:18px;margin:0}
+#loginBox{max-width:430px;margin:70px auto}
+#loginBox h2{text-align:center}
+@media(min-width:700px){
+.stats{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🩸 NFT SABIT ADMIN</div>
+ <button id="logoutBtn" class="hidden" onclick="logout()">Logout</button>
+</header>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+ <div class="card">
+  <h2>🔐 Admin Login</h2>
+  <p class="muted">শুধু অনুমোদিত Admin প্রবেশ করতে পারবে।</p>
+  <input type="email" id="email" placeholder="Admin Gmail">
+  <input type="password" id="password" placeholder="Password">
+  <button class="save" onclick="login()">LOGIN</button>
+  <p id="loginStatus" class="error"></p>
+ </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="container hidden" id="dashboard">
+
+ <div class="stats">
+  <div class="stat"><strong id="totalStories">0</strong><small>মোট গল্প</small></div>
+  <div class="stat"><strong id="totalComments">0</strong><small>মোট মন্তব্য</small></div>
+  <div class="stat"><strong id="totalLikes">0</strong><small>মোট Like</small></div>
+  <div class="stat"><strong id="totalCategories">0</strong><small>ক্যাটাগরি</small></div>
+ </div>
+
+ <div class="nav">
+  <button class="active" onclick="showTab('dashboardTab',this)">Dashboard</button>
+  <button onclick="showTab('addTab',this)">Add Story</button>
+  <button onclick="showTab('storiesTab',this)">All Stories</button>
+  <button onclick="showTab('categoryTab',this)">Categories</button>
+  <button onclick="showTab('commentsTab',this)">Comments</button>
+  <button onclick="showTab('adsTab',this)">Ads Control</button>
+ </div>
+
+ <!-- HOME DASHBOARD -->
+ <div id="dashboardTab" class="section active">
+  <div class="card">
+   <h2>Welcome Admin 👋</h2>
+   <p> NFT SABIT HORROR STORY Admin Dashboard</p>
+   <p class="muted">এখান থেকে ওয়েবসাইটের গল্প ও বিজ্ঞাপন নিয়ন্ত্রণ করতে পারবে।</p>
+   <button onclick="showTab('addTab',document.querySelectorAll('.nav button')[1])">+ নতুন গল্প পোস্ট</button>
+  </div>
+ </div>
+
+ <!-- ADD STORY -->
+ <div id="addTab" class="section">
+  <div class="card">
+   <h2>✍️ গল্প পোস্ট / Edit</h2>
+
+   <input type="hidden" id="editId">
+
+   <label>গল্পের নাম</label>
+   <input id="storyTitle" placeholder="গল্পের নাম লিখুন">
+
+   <label>লেখকের নাম</label>
+   <input id="storyAuthor" placeholder="লেখকের নাম">
+
+   <label>ক্যাটাগরি</label>
+   <select id="storyCategory"></select>
+
+   <label>Thumbnail Upload</label>
+   <input type="file" id="storyImageFile" accept="image/*">
+
+   <label>অথবা Image URL</label>
+   <input id="storyImageUrl" placeholder="https://example.com/image.jpg">
+
+   <label>সম্পূর্ণ গল্প</label>
+   <textarea id="storyContent" style="min-height:260px" placeholder="এখানে সম্পূর্ণ ভৌতিক গল্প লিখুন..."></textarea>
+
+   <div class="checkbox">
+    <input type="checkbox" id="featured">
+    <span>Featured Story হিসেবে দেখাবে</span>
+   </div>
+
+   <button class="save" onclick="saveStory()">📤 PUBLISH STORY</button>
+   <button class="danger save" onclick="resetStory()">CLEAR FORM</button>
+
+   <p id="storyStatus" class="status"></p>
+  </div>
+ </div>
+
+ <!-- ALL STORIES -->
+ <div id="storiesTab" class="section">
+  <div class="card">
+   <h2>📚 সকল গল্প</h2>
+   <input id="storySearch" placeholder="গল্প খুঁজুন..." oninput="renderStoryList()">
+   <div id="storyList">লোড হচ্ছে...</div>
+  </div>
+ </div>
+
+ <!-- CATEGORIES -->
+ <div id="categoryTab" class="section">
+  <div class="card">
+   <h2>📂 Category Management</h2>
+   <input id="newCategory" placeholder="নতুন ক্যাটাগরির নাম">
+   <button onclick="addCategory()">Add Category</button>
+   <div id="categoryList"></div>
+  </div>
+ </div>
+
+ <!-- COMMENTS -->
+ <div id="commentsTab" class="section">
+  <div class="card">
+   <h2>💬 User Comments</h2>
+   <div id="commentList">লোড হচ্ছে...</div>
+  </div>
+ </div>
+
+ <!-- ADS -->
+ <div id="adsTab" class="section">
+
+  <div class="card">
+   <h2>📢 ADSTERRA ADVERTISEMENT CONTROL</h2>
+   <p class="muted">বিজ্ঞাপনের কোড বসিয়ে ON/OFF করে Save করবে।</p>
+
+   <div class="adbox">
+    <h3>1. Popunder Ads</h3>
+    <select id="popunderOn">
+     <option value="false">OFF</option>
+     <option value="true">ON</option>
+    </select>
+    <textarea id="popunder" placeholder="Adsterra Popunder Script Code"></textarea>
+   </div>
+
+   <div class="adbox">
+    <h3>2. Native Ads</h3>
+    <select id="nativeOn">
+     <option value="false">OFF</option>
+     <option value="true">ON</option>
+    </select>
+    <textarea id="native" placeholder="Adsterra Native Ads Script"></textarea>
+   </div>
+
+   <div class="adbox">
+    <h3>3. Social Bar Ads</h3>
+    <select id="socialbarOn">
+     <option value="false">OFF</option>
+     <option value="true">ON</option>
+    </select>
+    <textarea id="socialbar" placeholder="Adsterra Social Bar Script"></textarea>
+   </div>
+
+   <div class="adbox">
+    <h3>4. Direct Link Ads</h3>
+    <select id="directOn">
+     <option value="false">OFF</option>
+     <option value="true">ON</option>
+    </select>
+    <input id="direct" placeholder="Adsterra Direct Link URL">
+   </div>
+
+   <div class="adbox">
+    <h3>5. Native Ads Position</h3>
+    <p class="muted">কোন কোন জায়গায় বিজ্ঞাপন দেখাবে নির্বাচন করো।</p>
+
+    <label class="checkbox">
+     <input type="checkbox" id="posHome"> Home Page
+    </label>
+    <label class="checkbox">
+     <input type="checkbox" id="posList"> Story List
+    </label>
+    <label class="checkbox">
+     <input type="checkbox" id="posTop"> Story শুরুতে
+    </label>
+    <label class="checkbox">
+     <input type="checkbox" id="posMiddle"> Story মাঝখানে
+    </label>
+    <label class="checkbox">
+     <input type="checkbox" id="posEnd"> Story শেষে
+    </label>
+   </div>
+
+   <button class="save" onclick="saveAds()">💾 SAVE ALL AD SETTINGS</button>
+   <p id="adStatus" class="status"></p>
+  </div>
+ </div>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
+
+<script>
+
+// ==================================
+// 1. FIREBASE CONFIG
+// ==================================
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDAVAAsZ_Z_W9yj6Sjz-bb7Xqv_9hv72Ho",
+  authDomain: "sabit-horror-story.firebaseapp.com",
+  databaseURL: "https://sabit-horror-story-default-rtdb.firebaseio.com",
+  projectId: "sabit-horror-story",
+  storageBucket: "sabit-horror-story.firebasestorage.app",
+  messagingSenderId: "408750299662",
+  appId: "1:408750299662:web:d891af64de0d581468ba5f",
+  measurementId: "G-BWC5D5KPMJ"
+};
+
+// ==================================
+// 2. ADMIN UID
+// ==================================
+
+const ADMIN_UID = "jOZmXuFuQJPttqoyIu1Tbbowej12";
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+let stories = [];
+let categories = [
+ "গ্রামের গল্প",
+ "জিনের গল্প",
+ "জঙ্গলের গল্প",
+ "রহস্য গল্প",
+ "হাসপাতালের গল্প",
+ "বাড়ির গল্প",
+ "সত্য ঘটনা"
+];
+
+function isAdmin(){
+ return !!auth.currentUser &&
+ auth.currentUser.uid === ADMIN_UID;
+}
+
+// ==================================
+// 3. LOGIN SYSTEM
+// ==================================
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ try{
+  const result=await auth.signInWithEmailAndPassword(email,password);
+
+  if(result.user.uid!==ADMIN_UID){
+   await auth.signOut();
+   throw new Error("এই অ্যাকাউন্ট Admin নয়!");
+  }
+
+ }catch(e){
+  document.getElementById("loginStatus").textContent=e.message;
+ }
+}
+
+function logout(){
+ auth.signOut();
+}
+
+auth.onAuthStateChanged(user=>{
+ const allowed=!!user && user.uid===ADMIN_UID;
+
+ document.getElementById("loginBox").classList.toggle("hidden",allowed);
+ document.getElementById("dashboard").classList.toggle("hidden",!allowed);
+ document.getElementById("logoutBtn").classList.toggle("hidden",!allowed);
+
+ if(allowed){
+  loadStories();
+  loadCategories();
+  loadAds();
+  loadComments();
+ }else{
+  stories=[];
+ }
+});
+
+// ==================================
+// 4. TAB SYSTEM
+// ==================================
+
+function showTab(id,button){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+
+ document.getElementById(id).classList.add("active");
+ if(button)button.classList.add("active");
+}
+
+// ==================================
+// 5. SECURITY HELPER
+// ==================================
+
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+// ==================================
+// 6. LOAD STORIES
+// ==================================
+
+function loadStories(){
+ db.collection("stories").orderBy("createdAt","desc").onSnapshot(s=>{
+  stories=s.docs.map(d=>({id:d.id,...d.data()}));
+
+  document.getElementById("totalStories").textContent=stories.length;
+
+  document.getElementById("totalLikes").textContent=
+  stories.reduce((n,s)=>n+(Number(s.likes)||0),0);
+
+  renderStoryList();
+ },e=>console.error(e));
+}
+
+function renderStoryList(){
+ const q=document.getElementById("storySearch").value.toLowerCase();
+
+ const filtered=stories.filter(s=>
+ (s.title||"").toLowerCase().includes(q)
+ );
+
+ document.getElementById("storyList").innerHTML=
+ filtered.map(s=>`
+ <div class="story-item">
+  <img src="${safeImage(s.image)}" onerror="this.style.display='none'">
+  <b>${escapeHTML(s.title)}</b>
+  <p class="muted">${escapeHTML(s.category)}</p>
+  <button onclick="editStory('${s.id}')">Edit</button>
+  <button class="danger" onclick="deleteStory('${s.id}')">Delete</button>
+ </div>
+ `).join("")||"<p>কোনো গল্প পাওয়া যায়নি।</p>";
+}
+
+function safeImage(value){
+ try{
+  const u=new URL(value);
+  return ["https:","http:"].includes(u.protocol)?escapeHTML(u.href):"";
+ }catch{return "";}
+}
+
+// ==================================
+// 7. ADD / EDIT STORY
+// ==================================
+
+async function saveStory(){
+
+ if(!isAdmin())return alert("Admin permission required");
+
+ const title=document.getElementById("storyTitle").value.trim();
+ const content=document.getElementById("storyContent").value.trim();
+
+ if(!title||!content){
+  alert("গল্পের নাম ও সম্পূর্ণ গল্প লিখুন");
+  return;
+ }
+
+ const status=document.getElementById("storyStatus");
+ status.textContent="Saving...";
+
+ try{
+
+  let image=document.getElementById("storyImageUrl").value.trim();
+
+  const file=document.getElementById("storyImageFile").files[0];
+
+  if(file){
+   if(!file.type.startsWith("image/"))throw new Error("শুধু Image আপলোড করুন");
+   if(file.size>5*1024*1024)throw new Error("ছবির সাইজ ৫ MB-এর কম হতে হবে");
+
+   const ref=storage.ref("story-images/"+Date.now()+"_"+file.name);
+   await ref.put(file);
+   image=await ref.getDownloadURL();
+  }
+
+  const data={
+   title:title,
+   author:document.getElementById("storyAuthor").value.trim(),
+   category:document.getElementById("storyCategory").value,
+   content:content,
+   image:image,
+   featured:document.getElementById("featured").checked,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  const editId=document.getElementById("editId").value;
+
+  if(editId){
+   await db.collection("stories").doc(editId).update(data);
+  }else{
+   data.likes=0;
+   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+   await db.collection("stories").add(data);
+  }
+
+  status.textContent="গল্প সফলভাবে সেভ হয়েছে!";
+  resetStory();
+  showTab("storiesTab",document.querySelectorAll(".nav button")[2]);
+
+ }catch(e){
+  status.textContent="Error: "+e.message;
+ }
+}
+
+function editStory(id){
+ const s=stories.find(x=>x.id===id);
+ if(!s)return;
+
+ document.getElementById("editId").value=id;
+ document.getElementById("storyTitle").value=s.title||"";
+ document.getElementById("storyAuthor").value=s.author||"";
+ document.getElementById("storyCategory").value=s.category||categories[0];
+ document.getElementById("storyContent").value=s.content||"";
+ document.getElementById("storyImageUrl").value=s.image||"";
+ document.getElementById("featured").checked=!!s.featured;
+
+ showTab("addTab",document.querySelectorAll(".nav button")[1]);
+}
+
+async function deleteStory(id){
+ if(!isAdmin())return;
+ if(!confirm("এই গল্পটি Delete করতে চাও?"))return;
+
+ try{
+  await db.collection("stories").doc(id).delete();
+  alert("গল্প Delete হয়েছে");
+ }catch(e){alert(e.message);}
+}
+
+function resetStory(){
+ ["editId","storyTitle","storyAuthor","storyContent","storyImageUrl"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("storyImageFile").value="";
+ document.getElementById("featured").checked=false;
+}
+
+// ==================================
+// 8. CATEGORY MANAGEMENT
+// ==================================
+
+function loadCategories(){
+ db.collection("settings").doc("categories").onSnapshot(doc=>{
+  if(doc.exists){
+   categories=doc.data().items||categories;
+  }
+  renderCategories();
+ });
+}
+
+function renderCategories(){
+ document.getElementById("storyCategory").innerHTML=
+ categories.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+
+ document.getElementById("totalCategories").textContent=categories.length;
+
+ document.getElementById("categoryList").innerHTML=
+ categories.map((c,i)=>`
+ <div class="story-item">
+ ${escapeHTML(c)}
+ <button class="danger" onclick="removeCategory(${i})">Delete</button>
+ </div>`).join("");
+}
+
+async function saveCategoryList(){
+ await db.collection("settings").doc("categories").set({items:categories});
+}
+
+async function addCategory(){
+ const value=document.getElementById("newCategory").value.trim();
+ if(!value)return;
+ if(categories.includes(value))return alert("এই Category আগে থেকেই আছে");
+
+ categories.push(value);
+ await saveCategoryList();
+ document.getElementById("newCategory").value="";
+}
+
+async function removeCategory(i){
+ if(!confirm("Category Delete করবে?"))return;
+ categories.splice(i,1);
+ await saveCategoryList();
+}
+
+// ==================================
+// 9. COMMENT MANAGEMENT
+// ==================================
+
+function loadComments(){
+ db.collection("comments").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{
+
+  document.getElementById("totalComments").textContent=s.size;
+
+  document.getElementById("commentList").innerHTML=
+  s.docs.map(d=>{
+   const x=d.data();
+   return `
+   <div class="story-item">
+    <b>${escapeHTML(x.user||"Reader")}</b>
+    <p>${escapeHTML(x.text)}</p>
+    <small>Story ID: ${escapeHTML(x.storyId)}</small><br>
+    <button class="danger" onclick="deleteComment('${d.id}')">Delete Comment</button>
+   </div>`;
+  }).join("")||"কোনো মন্তব্য নেই";
+ });
+}
+
+async function deleteComment(id){
+ if(!isAdmin())return;
+ if(!confirm("মন্তব্য Delete করবে?"))return;
+ await db.collection("comments").doc(id).delete();
+}
+
+// ==================================
+// 10. ADVERTISEMENT SETTINGS
+// ==================================
+
+async function saveAds(){
+
+ if(!isAdmin())return alert("Admin permission required");
+
+ const ads={
+
+  popunder:document.getElementById("popunder").value,
+  native:document.getElementById("native").value,
+  socialbar:document.getElementById("socialbar").value,
+  direct:document.getElementById("direct").value,
+
+  popunderOn:document.getElementById("popunderOn").value==="true",
+  nativeOn:document.getElementById("nativeOn").value==="true",
+  socialbarOn:document.getElementById("socialbarOn").value==="true",
+  directOn:document.getElementById("directOn").value==="true",
+
+  positions:{
+   home:document.getElementById("posHome").checked,
+   list:document.getElementById("posList").checked,
+   top:document.getElementById("posTop").checked,
+   middle:document.getElementById("posMiddle").checked,
+   end:document.getElementById("posEnd").checked
+  },
+
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+ };
+
+ try{
+  await db.collection("settings").doc("ads").set(ads);
+
+  document.getElementById("adStatus").textContent=
+  "সব বিজ্ঞাপন সেটিংস Firebase-এ সেভ হয়েছে!";
+
+ }catch(e){
+  document.getElementById("adStatus").textContent="Error: "+e.message;
+ }
+}
+
+// ==================================
+// 11. LOAD SAVED ADS
+// ==================================
+
+function loadAds(){
+
+ db.collection("settings").doc("ads").onSnapshot(doc=>{
+
+  if(!doc.exists)return;
+
+  const a=doc.data();
+
+  ["popunder","native","socialbar","direct"].forEach(id=>{
+   document.getElementById(id).value=a[id]||"";
+   document.getElementById(id+"On").value=String(!!a[id+"On"]);
+  });
+
+  const p=a.positions||{};
+
+  document.getElementById("posHome").checked=!!p.home;
+  document.getElementById("posList").checked=!!p.list;
+  document.getElementById("posTop").checked=!!p.top;
+  document.getElementById("posMiddle").checked=!!p.middle;
+  document.getElementById("posEnd").checked=!!p.end;
+
+ });
+}
+
+</script>
+</body>
+</html>
